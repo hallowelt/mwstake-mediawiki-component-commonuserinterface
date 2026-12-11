@@ -78,7 +78,7 @@ class TreeLinkNode extends TreeTextNode {
 				// See https://www.mediawiki.org/wiki/Manual:$wgExternalLinkTarget
 				$rel = [ 'external', 'noreferrer', 'noopener' ];
 				if ( isset( $templateData['rel'] ) ) {
-					$componentRel = implode( ' ', $templateData['rel'] );
+					$componentRel = explode( ' ', $templateData['rel'] );
 					$rel = array_merge( $componentRel, $rel );
 				}
 				$templateData['rel'] = implode( ' ', $rel );

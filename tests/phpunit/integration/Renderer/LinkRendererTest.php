@@ -35,6 +35,32 @@ class LinkRendererTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * External links with a `rel` must keep it and get the attributes for
+	 * external links appended. Before, the string `rel` was passed to
+	 * `implode()`, which threw a TypeError.
+	 *
+	 * @covers \MWStake\MediaWiki\Component\CommonUserInterface\Renderer\Link::getRendererDataTreeNode
+	 * @covers \MWStake\MediaWiki\Component\CommonUserInterface\Renderer\Link::getHtml
+	 */
+	public function testGetHtmlExternalLinkWithRel() {
+		$renderer = new LinkRenderer( new HashConfig( [
+			'ExternalLinkTarget' => '_blank'
+		] ) );
+		$component = new SimpleLink( [
+			'id' => 'external',
+			'href' => 'https://example.com/',
+			'rel' => 'nofollow',
+		] );
+		$templateData = $renderer->getRendererDataTreeNode( $component, [] );
+
+		$this->assertSame( 'nofollow external noreferrer noopener', $templateData['rel'] );
+		$html = $renderer->getHtml( $templateData );
+		$this->assertStringContainsString( ' rel="nofollow external noreferrer noopener"', $html );
+		$this->assertStringContainsString( ' target="_blank"', $html );
+		$this->assertStringNotContainsString( 'role=', $html );
+	}
+
+	/**
 	 * @return IComponentRenderer
 	 */
 	private function getRenderer(): IComponentRenderer {
