@@ -6,6 +6,7 @@ use MediaWiki\Linker\Linker;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Message\Message;
 use MWStake\MediaWiki\Component\Utils\MessageHelper;
+use Wikimedia\Message\MessageSpecifier;
 
 class LinkFormatter {
 
@@ -81,6 +82,26 @@ class LinkFormatter {
 	}
 
 	/**
+	 * Resolve a link label that is either a message key or a message object.
+	 * Message objects are resolved directly. Casting them to a string would
+	 * fully parse them and then use the result as a message key.
+	 *
+	 * @param string|MessageSpecifier $label
+	 * @return string|MessageSpecifier Message text, or $label if there is no
+	 *  such message
+	 */
+	private function resolveLabel( $label ) {
+		if ( $label instanceof MessageSpecifier ) {
+			$msg = Message::newFromSpecifier( $label );
+			return $msg->exists() ? $msg->text() : $label;
+		}
+		if ( $this->messageExists( $label ) ) {
+			return $this->messageText( $label );
+		}
+		return $label;
+	}
+
+	/**
 	 * @param array $links
 	 * @return array
 	 */
@@ -94,9 +115,7 @@ class LinkFormatter {
 			}
 
 			if ( isset( $link['text'] ) && $link['text'] !== '' ) {
-				if ( $this->messageExists( $link['text'] ) ) {
-					$link['text'] = $this->messageText( $link['text'] );
-				}
+				$link['text'] = $this->resolveLabel( $link['text'] );
 			} elseif ( isset( $link['msg'] ) && $link['msg'] === '' ) {
 				if ( $this->messageExists( $link['msg'] ) ) {
 					$link['text'] = $this->messageText( $link['msg'] );
@@ -110,9 +129,7 @@ class LinkFormatter {
 			}
 
 			if ( isset( $link['title'] ) && $link['title'] !== '' ) {
-				if ( $this->messageExists( $link['title'] ) ) {
-					$link['title'] = $this->messageText( $link['title'] );
-				}
+				$link['title'] = $this->resolveLabel( $link['title'] );
 			} elseif ( is_string( $key ) && $this->messageExists( $key ) ) {
 				$link['title'] = $this->messageText( $key );
 			} elseif ( isset( $link['id'] ) && $link['id'] !== '' ) {
