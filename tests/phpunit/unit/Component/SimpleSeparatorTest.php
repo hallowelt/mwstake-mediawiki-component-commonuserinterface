@@ -14,4 +14,12 @@ class SimpleSeparatorTest extends MediaWikiUnitTestCase {
 		$separator = new SimpleSeparator( 'my-separator' );
 		$this->assertSame( [ 'my-separator' ], $separator->getClasses() );
 	}
+
+	/**
+	 * @covers \MWStake\MediaWiki\Component\CommonUserInterface\Component\SimpleSeparator::getHtml
+	 */
+	public function testGetHtml() {
+		$separator = new SimpleSeparator( 'my-separator' );
+		$this->assertSame( '', $separator->getHtml() );
+	}
 }

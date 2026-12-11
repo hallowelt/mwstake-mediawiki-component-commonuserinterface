@@ -69,7 +69,7 @@ class ActionLink extends ComponentBase implements IActionLink, IRestrictedCompon
 	 * @inheritDoc
 	 */
 	public function getAriaLabel(): Message {
-		return $this->options['aria-label'];
+		return $this->options['aria-label'] ?? $this->getText();
 	}
 
 	/**
@@ -133,7 +133,7 @@ class ActionLink extends ComponentBase implements IActionLink, IRestrictedCompon
 	 * @inheritDoc
 	 */
 	public function getActionAriaLabel(): Message {
-		return $this->options['action-aria-label'];
+		return $this->options['action-aria-label'] ?? $this->getActionTitle();
 	}
 
 	/**
