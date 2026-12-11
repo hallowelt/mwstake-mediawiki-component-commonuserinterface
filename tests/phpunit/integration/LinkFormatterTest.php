@@ -2,8 +2,11 @@
 
 namespace MWStake\MediaWiki\Component\CommonUserInterface\Tests\Integration;
 
+use MediaWiki\Language\RawMessage;
+use MediaWiki\Message\Message;
 use MediaWikiIntegrationTestCase;
 use MWStake\MediaWiki\Component\CommonUserInterface\LinkFormatter;
+use MWStake\MediaWiki\Component\Utils\MessageHelper;
 
 class LinkFormatterTest extends MediaWikiIntegrationTestCase {
 
@@ -88,6 +91,55 @@ class LinkFormatterTest extends MediaWikiIntegrationTestCase {
 					]
 				]
 			]
+		];
+	}
+
+	/**
+	 * Message objects must be resolved to their plain text, not parsed and
+	 * then looked up as message keys
+	 *
+	 * @param bool $withMessageHelper
+	 * @covers \MWStake\MediaWiki\Component\CommonUserInterface\LinkFormatter::formatLinks
+	 * @dataProvider provideMessageHelperUsage
+	 */
+	public function testFormatLinksWithMessageObjects( bool $withMessageHelper ) {
+		$this->setUserLang( 'en' );
+		$mainPage = Message::newFromKey( 'mainpage' )->text();
+		$messageHelper = null;
+		if ( $withMessageHelper ) {
+			$messageHelper = $this->createMock( MessageHelper::class );
+			$messageHelper->method( 'msgExistsQuick' )->willReturnCallback(
+				static fn ( string $key ) => $key === 'mainpage'
+			);
+		}
+		$linkFormatter = new LinkFormatter( false, false, $messageHelper );
+
+		$actualLinks = $linkFormatter->formatLinks( [
+			'link-1' => [
+				'text' => Message::newFromKey( 'mainpage' ),
+				'title' => new RawMessage( "''Raw'' title" ),
+				'href' => '/link-1'
+			],
+			'link-2' => [
+				'text' => 'mainpage',
+				'title' => 'Plain title',
+				'href' => '/link-2'
+			]
+		] );
+
+		$this->assertSame( $mainPage, $actualLinks[0]['text'] );
+		$this->assertSame( "''Raw'' title", $actualLinks[0]['title'] );
+		$this->assertSame( $mainPage, $actualLinks[1]['text'] );
+		$this->assertSame( 'Plain title', $actualLinks[1]['title'] );
+	}
+
+	/**
+	 * @return array
+	 */
+	public static function provideMessageHelperUsage() {
+		return [
+			'without MessageHelper' => [ false ],
+			'with MessageHelper' => [ true ]
 		];
 	}
 }
