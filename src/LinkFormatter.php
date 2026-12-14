@@ -116,10 +116,10 @@ class LinkFormatter {
 
 			if ( isset( $link['text'] ) && $link['text'] !== '' ) {
 				$link['text'] = $this->resolveLabel( $link['text'] );
-			} elseif ( isset( $link['msg'] ) && $link['msg'] === '' ) {
-				if ( $this->messageExists( $link['msg'] ) ) {
-					$link['text'] = $this->messageText( $link['msg'] );
-				}
+			} elseif ( isset( $link['msg'] ) && is_string( $link['msg'] ) && $link['msg'] !== ''
+				&& $this->messageExists( $link['msg'] )
+			) {
+				$link['text'] = $this->messageText( $link['msg'] );
 			} elseif ( is_string( $key ) && $this->messageExists( $key ) ) {
 				$link['text'] = $this->messageText( $key );
 			} elseif ( is_string( $key ) && $this->messageExists( $subKey ) ) {
