@@ -134,6 +134,54 @@ class LinkFormatterTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * Like core's `SkinComponentLink`, a link without `text` gets its label
+	 * from the `msg` key, then from the link key
+	 *
+	 * @param bool $withMessageHelper
+	 * @covers \MWStake\MediaWiki\Component\CommonUserInterface\LinkFormatter::formatLinks
+	 * @dataProvider provideMessageHelperUsage
+	 */
+	public function testFormatLinksWithMsgKey( bool $withMessageHelper ) {
+		$this->setUserLang( 'en' );
+		$existing = [ 'print', 'printableversion' ];
+		$messageHelper = null;
+		if ( $withMessageHelper ) {
+			$messageHelper = $this->createMock( MessageHelper::class );
+			$messageHelper->method( 'msgExistsQuick' )->willReturnCallback(
+				static fn ( string $key ) => in_array( $key, $existing )
+			);
+		}
+		$linkFormatter = new LinkFormatter( false, false, $messageHelper );
+
+		$actualLinks = $linkFormatter->formatLinks( [
+			'print' => [
+				'msg' => 'printableversion',
+				'href' => '/print-1'
+			],
+			'explicit' => [
+				'msg' => 'printableversion',
+				'text' => 'Explicit text',
+				'href' => '/print-2'
+			],
+			'ca-print' => [
+				'msg' => 'nonexisting-message-key-for-test',
+				'href' => '/print-3'
+			],
+			'pt-print' => [
+				'msg' => '',
+				'href' => '/print-4'
+			]
+		] );
+
+		$printableVersion = Message::newFromKey( 'printableversion' )->text();
+		$print = Message::newFromKey( 'print' )->text();
+		$this->assertSame( $printableVersion, $actualLinks[0]['text'] );
+		$this->assertSame( 'Explicit text', $actualLinks[1]['text'] );
+		$this->assertSame( $print, $actualLinks[2]['text'] );
+		$this->assertSame( $print, $actualLinks[3]['text'] );
+	}
+
+	/**
 	 * @return array
 	 */
 	public static function provideMessageHelperUsage() {
